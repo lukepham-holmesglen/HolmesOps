@@ -6,7 +6,8 @@ public class Enemy : EnemyBehaviour
     [SerializeField] private AIStateMachine aiState;
     [SerializeField] private Animator animator;
     [SerializeField] private RagdollController ragdollController;
-    
+    public GameObject ammoPack; // ammo pack prefab
+
     [Header("Collision Settings")]
     [SerializeField] private bool disableCollisionOnDeath = true;
     [SerializeField] private float collisionDisableDelay = 0.1f;
@@ -19,6 +20,7 @@ public class Enemy : EnemyBehaviour
     
     [Header("Death Settings")]
     [SerializeField] private float deathCleanupDelay = 3f; // Time before destroying GameObject
+    private float dropChance = 1.0f; // ammo pack drop chance
     
     private int health = 3;
     private bool isDead = false;
@@ -148,8 +150,19 @@ public class Enemy : EnemyBehaviour
                 animator.SetBool("Death", true);
             }
         }
+
+        float roll = Random.value; // random value between 0 and 1
+
+        if (roll <= dropChance) // 30% chance to drop ammo pack
+        {
+            Instantiate(ammoPack, transform.position, Quaternion.identity); // spawn ammo pack
+        }
+        else
+        {
+            // no drop
+        }
     }
-    
+
     private void NotifySpawnManagerOfDeath()
     {
         if (hasNotifiedSpawnManager) return;
